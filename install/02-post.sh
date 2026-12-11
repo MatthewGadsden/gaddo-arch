@@ -92,6 +92,9 @@ fi
 # Tokyo-Snow icon theme (Papirus with recoloured folders) is generated, not tracked
 python3 "$HOME/.config/qt6ct/make-tokyo-snow-icons.py"
 
+# scan staged changes for secrets before every commit (needs gitleaks from pkglist)
+git -C "$REPO_DIR" config core.hooksPath .githooks
+
 for url in "${EXTRA_REPOS[@]}"; do
   dest="$HOME/source/$(basename "$url" .git)"
   [[ -d $dest ]] || git clone "$url" "$dest"

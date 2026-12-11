@@ -16,6 +16,7 @@ freerdp
 gedit
 git
 github-cli
+gitleaks
 grim
 grub
 gst-plugin-pipewire
@@ -73,6 +74,8 @@ slurp
 smartmontools
 sof-firmware
 spotify-launcher
+swappy
+sway-contrib
 ttf-0xproto-nerd
 ttf-3270-nerd
 ttf-agave-nerd
