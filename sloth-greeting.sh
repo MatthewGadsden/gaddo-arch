@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Startup greeting: art on the left, system info on the right.
 
-sloth_file=~/.config/david-poster.ans
-
+# Art is picked per machine, since the same dotfiles deploy to all of them
+case $HOSTNAME in
+    akame) sloth_file=~/.config/akame-poster.ans ;;
+    *)     sloth_file=~/.config/zuko-v2-poster.ans ;;
+esac
 [[ -f $sloth_file ]] || return 0 2>/dev/null || exit 0
 
 theme_file=~/.config/tokyo-snow.theme
@@ -71,6 +74,14 @@ rows=$(( ${#sloth[@]} > ${#info[@]} ? ${#sloth[@]} : ${#info[@]} ))
 # (sed, not a bash extglob substitution: that takes ~2s on long colour lines)
 first=$(sed -n '1{s/\x1b\[[0-9;]*m//g;p;q}' "$sloth_file")
 blank_sloth=$(printf '%*s' "${#first}" '')
+
+# Skip the whole greeting if the terminal is too narrow for art + info side by side
+mapfile -t info_plain < <(printf '%s\n' "${info[@]}" | sed 's/\x1b\[[0-9;]*m//g')
+info_w=0
+for l in "${info_plain[@]}"; do ((${#l} > info_w)) && info_w=${#l}; done
+total_w=$(( ${#pad_left} + ${#first} + ${#gap} + info_w ))
+cols=$(stty size < /dev/tty 2>/dev/null); cols=${cols##* }
+((${cols:-0} > 0 && cols < total_w)) && { return 0 2>/dev/null || exit 0; }
 # Vertically centre the info column beside the art
 info_top=$(( (rows - ${#info[@]}) / 2 ))
 

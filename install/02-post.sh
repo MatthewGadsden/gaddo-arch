@@ -68,7 +68,7 @@ backup() { [[ -e $1 && ! -e $1.pre-setup ]] && mv "$1" "$1.pre-setup" || true; }
 mkdir -p "$HOME/.config"
 for src in "$REPO_DIR"/*; do
   name="$(basename "$src")"
-  case "$name" in install|home|README.md|CLAUDE.md) continue ;; esac
+  case "$name" in install|home|local-share|README.md|CLAUDE.md) continue ;; esac
   backup "$HOME/.config/$name"
   rm -rf "$HOME/.config/$name"
   cp -a "$src" "$HOME/.config/$name"
@@ -79,6 +79,18 @@ for src in "$REPO_DIR"/home/.[!.]*; do
   rm -rf "$HOME/$name"
   cp -a "$src" "$HOME/$name"
 done
+# local-share/ mirrors ~/.local/share (e.g. the Dolphin colour scheme)
+if [[ -d $REPO_DIR/local-share ]]; then
+  (cd "$REPO_DIR/local-share" && find . -type f) | while read -r rel; do
+    dest="$HOME/.local/share/${rel#./}"
+    mkdir -p "$(dirname "$dest")"
+    backup "$dest"
+    cp -a "$REPO_DIR/local-share/${rel#./}" "$dest"
+  done
+fi
+
+# Tokyo-Snow icon theme (Papirus with recoloured folders) is generated, not tracked
+python3 "$HOME/.config/qt6ct/make-tokyo-snow-icons.py"
 
 for url in "${EXTRA_REPOS[@]}"; do
   dest="$HOME/source/$(basename "$url" .git)"

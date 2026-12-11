@@ -1,31 +1,45 @@
 {
     "layer": "top",
+    "position": "top",
     "spacing": 0,
-    "height": 0,
+    "height": 46,
 
-    "margin-top": 4,
-    "margin-right": 3,
+    // Flush to the screen edge like a panel; the modules float as pills
+    "margin-top": 0,
+    "margin-right": 0,
     "margin-bottom": 0,
-    "margin-left": 3,
+    "margin-left": 0,
 
     "modules-left": [
-        "clock"
+        "custom/launcher",
+        "sway/workspaces",
+        "hyprland/workspaces",
+        "hyprland/window"
     ],
 
     "modules-center": [
-        "sway/workspaces",
-        "hyprland/workspaces",
+        "mpris"
     ],
 
     "modules-right": [
         "tray",
-        "cpu_text",
-        "cpu",
-        "memory",
+        "group/stats",
         "battery",
         "network",
-        "pulseaudio"
+        "pulseaudio",
+        "clock",
+        "custom/power"
     ],
+
+    // Icons are written as \u escapes (surrogate pairs for Nerd Font's
+    // Material range) so they survive editors that mangle private-use glyphs.
+    // Icon colours come from the tokyo-snow palette in style.css.
+
+    "custom/launcher": {
+        "format": "",
+        "on-click": "~/.config/rofi/launchers/type-4/launcher.sh",
+        "tooltip": false
+    },
 
     "sway/workspaces": {
         "disable-scroll": true,
@@ -38,7 +52,11 @@
         "all-outputs": false,
         "warp-on-scroll": false,
         "format": "{icon}",
-        "active-only": true,
+        // Hyprland's workspace rules pin 1-3 to the desktop's DP-1, which
+        // doesn't exist here, so pin them to the laptop screen explicitly
+        "persistent-workspaces": {
+            "eDP-1": [1, 2, 3]
+        },
         "format-icons": {
             "1": "1",
             "2": "2",
@@ -46,41 +64,66 @@
             "4": "4",
             "5": "5",
             "6": "6",
-            "urgent": "",
-            "active": "",
+            "urgent": "\uf06a",
+            "active": "\uedd9"
+        }
+    },
+
+    "hyprland/window": {
+        "format": "<span color='#e1b568'></span>  {}",
+        "max-length": 32,
+        "separate-outputs": true,
+        "rewrite": {
+            "": "<span color='#e1b568'></span>  desktop"
+        }
+    },
+
+    "mpris": {
+        "format": "<span color='#a6d46c'>{player_icon}</span>  {artist} - {title}",
+        "format-paused": "<span color='#7d7860'>{status_icon}</span>  <i>{artist} - {title}</i>",
+        "max-length": 50,
+        "player-icons": {
+            "default": "",
+            "spotify": "",
+            "firefox": ""
         },
+        "status-icons": {
+            "paused": ""
+        },
+        "tooltip": false
     },
 
     "tray": {
+        "icon-size": 16,
         "spacing": 10,
         "tooltip": false
     },
 
-    "clock": {
-        "format": "{:%I:%M %p - %a, %d %b %Y}",
-        "tooltip": false
+    "group/stats": {
+        "orientation": "horizontal",
+        "modules": ["cpu", "memory"]
     },
 
     "cpu": {
-        "format": "{usage}%  ",
+        "format": "<span color='#db814c'></span>  {usage}%",
         "interval": 2,
-
         "states": {
             "critical": 90
         }
     },
 
     "memory": {
-        "format": "{percentage}%  ",
+        "format": "<span color='#ecd08f'>󰍛</span>  {percentage}%",
         "interval": 2,
-
         "states": {
             "critical": 80
         }
     },
 
     "battery": {
-        "format": "bat {capacity}%",
+        "format": "<span color='#a6d46c'>{icon}</span>  {capacity}%",
+        "format-charging": "<span color='#a6d46c'>󰂄</span>  {capacity}%",
+        "format-icons": ["", "", "", "", ""],
         "interval": 5,
         "states": {
             "warning": 20,
@@ -90,9 +133,10 @@
     },
 
     "network": {
-        "format-wifi" : "wifi {bandwidthDownBits}",
-        "format-ethernet": "{bandwidthDownBits} ",
-        "format-disconnected" : "no network",
+        "format-wifi": "<span color='#c4c88e'></span>  {bandwidthDownBits}",
+        "format-ethernet": "<span color='#c4c88e'>󰈀</span>  {bandwidthDownBits}",
+        "format-disconnected": "<span color='#d5583d'>󰖪</span>  offline",
+        "on-click": "nm-connection-editor",
         "interval": 5,
         "tooltip": false
     },
@@ -100,19 +144,35 @@
     "pulseaudio": {
         "scroll-step": 5,
         "max-volume": 150,
-        "format": "{icon}   {volume}%",
-        "format-bluetooth": "vol {volume}%",
-        "nospacing": 1,
+        "format": "<span color='#6fc28a'>{icon}</span>  {volume}%",
+        "format-bluetooth": "<span color='#6fc28a'></span>  {volume}%",
+        "format-muted": "<span color='#d5583d'>󰝟</span>  muted",
         "on-click": "pavucontrol",
         "tooltip": false,
         "format-icons": {
             "headphone": "",
-            "hands-free": "",
-            "headset": "",
-            "phone": "",
-            "portable": "",
-            "car": "",
+            "hands-free": "",
+            "headset": "",
             "default": ["", "", ""]
         }
+    },
+
+    "clock": {
+        "format": "<span color='#e1b568'></span>  {:%I:%M %p  %a %d %b}",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "format": {
+                "months": "<span color='#ecd08f'><b>{}</b></span>",
+                "weekdays": "<span color='#7d7860'>{}</span>",
+                "today": "<span color='#d5583d'><b>{}</b></span>"
+            }
+        }
+    },
+
+    "custom/power": {
+        "format": "",
+        "on-click": "hyprlock",
+        "tooltip": false
     }
 }

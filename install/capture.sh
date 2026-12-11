@@ -8,12 +8,14 @@ HERE="$REPO_DIR/install"
 
 # ~/.config entries to track (copied to the repo root)
 CONFIG_ITEMS=(
-  hypr nvim waybar kitty rofi
+  hypr nvim waybar kitty rofi qt6ct kdeglobals
   gaddo-omp-prompt.json sloth-greeting.sh tokyo-snow.theme mimeapps.list
   sloth.ans akame.ans akame-color.ans akame-outline.ans akame-poster.ans zuko-v2-poster.ans david-poster.ans
 )
 # ~ entries to track (copied to repo/home)
 HOME_ITEMS=(.bashrc .bash_profile .gitconfig)
+# ~/.local/share entries to track (copied to repo/local-share, same layout)
+LOCAL_SHARE_ITEMS=(color-schemes/TokyoSnow.colors)
 
 pacman -Qqen > "$HERE/pkglist.txt"
 
@@ -35,8 +37,15 @@ for item in "${HOME_ITEMS[@]}"; do
   cp -a "$HOME/$item" "$REPO_DIR/home/$item"
 done
 
-# drop editor/backup leftovers
-find "$REPO_DIR" -path "$REPO_DIR/.git" -prune -o -name '*.bak*' -exec rm -rf {} +
+for item in "${LOCAL_SHARE_ITEMS[@]}"; do
+  [[ -e $HOME/.local/share/$item ]] || { echo "skip: ~/.local/share/$item not found"; continue; }
+  mkdir -p "$REPO_DIR/local-share/$(dirname "$item")"
+  rm -rf "${REPO_DIR:?}/local-share/$item"
+  cp -a "$HOME/.local/share/$item" "$REPO_DIR/local-share/$item"
+done
+
+# drop editor/backup leftovers and Python bytecode
+find "$REPO_DIR" -path "$REPO_DIR/.git" -prune -o \( -name '*.bak*' -o -name __pycache__ \) -exec rm -rf {} +
 
 echo "Captured $(wc -l < "$HERE/pkglist.txt") repo packages, $(wc -l < "$HERE/aurlist.txt") AUR packages."
 git -C "$REPO_DIR" status --short

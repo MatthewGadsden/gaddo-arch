@@ -51,6 +51,7 @@ This:
 - Sets SDDM to autologin into Hyprland, enables PipeWire
 - Installs oh-my-posh and bun
 - Copies the dotfiles into place (existing files are kept as `*.pre-setup`)
+- Generates the Tokyo-Snow icon theme (Papirus with folders recoloured to the palette)
 
 Reboot when it finishes and SDDM drops you into Hyprland.
 
@@ -65,7 +66,8 @@ git commit -am "chore: sync" && git push
 ```
 
 `capture.sh` regenerates the package lists and copies the tracked configs. To track another
-`~/.config` entry or home dotfile, add it to `CONFIG_ITEMS` / `HOME_ITEMS` in the script.
+`~/.config` entry, home dotfile or `~/.local/share` file, add it to `CONFIG_ITEMS` /
+`HOME_ITEMS` / `LOCAL_SHARE_ITEMS` in the script.
 
 ## Layout
 
@@ -73,9 +75,30 @@ git commit -am "chore: sync" && git push
 | --- | --- |
 | `hypr/`, `nvim/`, `waybar/`, `rofi/`, `*.ans`, `*.json`, … (repo root) | `~/.config/` |
 | `home/` | `~/` (`.bashrc`, `.bash_profile`, `.gitconfig`) |
+| `local-share/` | `~/.local/share/` (the `TokyoSnow` KDE colour scheme for Dolphin) |
 | `install/` | Install scripts and package lists (not deployed) |
 
 The Neovim config is based on [AstroNvim](https://github.com/AstroNvim/AstroNvim) v5.
+
+## Desktop
+
+- **Waybar**: rounded pill modules on a flush bar, Nerd Font icons coloured from the
+  tokyo-snow palette, numbered workspace pills (the active one in moss).
+- **Dolphin / Qt apps**: themed through `qt6ct` (`QT_QPA_PLATFORMTHEME=qt6ct` is set in
+  `hyprland.lua`): `qt6ct/colors/tokyo-snow.conf` palette, `qt6ct/qss/tokyo-snow.qss`
+  stylesheet, and the Tokyo-Snow icon theme. Dolphin, being a KDE app, also needs
+  `kdeglobals` and `local-share/color-schemes/TokyoSnow.colors`, or it falls back to
+  Breeze light. Re-run `~/.config/qt6ct/make-tokyo-snow-icons.py` after changing folder
+  colours in it.
+- **Super + O**: pop the focused window out: float + pin it to every workspace; again to
+  put it back.
+- **Super + W**: toggle the sidebar on the current workspace: a column of widget cards
+  (clock + audio visualiser, a video player, a terminal) on a dark backdrop down the right
+  edge. Configured in `hypr/sidebar.lua` (`M.config.widgets`); widget scripts live in
+  `hypr/sidebar/`. Reloading Hyprland updates open columns in place. The video card is a
+  single mpv window shared by every column: it follows you to whichever workspace has a
+  column and keeps playing hidden elsewhere. Drop a file on it, or copy a URL and press
+  Ctrl+V on it.
 
 ## Notes
 

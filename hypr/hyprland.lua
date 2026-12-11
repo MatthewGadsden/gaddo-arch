@@ -17,6 +17,8 @@ local mainMod = "SUPER"
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+-- Qt apps (Dolphin) take their tokyo-snow palette, icons and stylesheet from qt6ct
+hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 
 -- ============================================================================
 -- MONITORS
@@ -168,7 +170,7 @@ hl.config({
         kb_rules = "",
 
         follow_mouse = 1,
-        sensitivity = -0.6,
+        sensitivity = 0.797,
         accel_profile = "flat",
 
         touchpad = {
@@ -217,6 +219,21 @@ hl.window_rule({
     name = "firefox-opaque",
     match = { class = "^(firefox)$" },
     opacity = "1.0 override",
+})
+
+-- Sidebar (see sidebar.lua): the whole column stays opaque (it plays video),
+-- and the cards on the backdrop are borderless with rounded corners
+hl.window_rule({
+    name = "sidebar-opaque",
+    match = { class = "^(sidebar.*)$" },
+    opacity = "1.0 override",
+})
+
+hl.window_rule({
+    name = "sidebar-cards",
+    match = { class = "^(sidebar-.*)$" },
+    border_size = 0,
+    rounding = 4,
 })
 
 -- ============================================================================
@@ -296,6 +313,25 @@ end)
 hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exit())
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+-- Pop out: float + pin the window so it follows you to every workspace;
+-- press again to unpin it and drop it back into the tiling layout
+hl.bind(mainMod .. " + O", function()
+    local w = hl.get_active_window()
+    if not w then return end
+    if w.pinned then
+        hl.dispatch(hl.dsp.window.pin())
+        hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    else
+        if not w.floating then
+            hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+        end
+        hl.dispatch(hl.dsp.window.pin())
+    end
+end)
+-- Widget column down the right of the current workspace (see sidebar.lua)
+local sidebar = require("sidebar")
+sidebar.setup()
+hl.bind(mainMod .. " + W", function() sidebar.toggle() end)
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + TAB", hl.dsp.layout("togglesplit"))

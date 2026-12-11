@@ -1,0 +1,112 @@
+/* tokyo-snow: flat, lightly rounded Qt widgets (applied via qt6ct) */
+
+QMenuBar, QToolBar, QStatusBar, QFrame {
+    border: none;
+}
+
+/* sidebars and lists: rounded hover / selection like the waybar pills */
+QListView::item, QTreeView::item {
+    padding: 3px 4px;
+    border-radius: 4px;
+}
+QListView::item:hover, QTreeView::item:hover {
+    background: #3a3933;
+}
+QListView::item:selected, QTreeView::item:selected {
+    background: #a6d46c;
+    color: #1c1c1a;
+}
+
+/* text fields (location bar, search) */
+QLineEdit {
+    background: #2a2a28;
+    border: 1px solid #3a3933;
+    border-radius: 4px;
+    padding: 4px 6px;
+    selection-background-color: #a6d46c;
+    selection-color: #1c1c1a;
+}
+QLineEdit:focus {
+    border-color: #a6d46c;
+}
+
+/* toolbar buttons: invisible until hovered */
+QToolButton {
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    padding: 4px;
+}
+QToolButton:hover {
+    background: #3a3933;
+}
+QToolButton:checked, QToolButton:pressed {
+    background: #2a2a28;
+    color: #a6d46c;
+}
+
+/* menus */
+QMenu {
+    background: #1c1c1a;
+    border: 1px solid #3a3933;
+    border-radius: 4px;
+    padding: 4px;
+}
+QMenu::item {
+    padding: 5px 20px 5px 10px;
+    border-radius: 3px;
+}
+QMenu::item:selected {
+    background: #3a3933;
+    color: #ecd08f;
+}
+QMenu::separator {
+    height: 1px;
+    background: #3a3933;
+    margin: 4px 6px;
+}
+
+QToolTip {
+    background: #1c1c1a;
+    color: #f1e4b5;
+    border: 1px solid #3a3933;
+    border-radius: 4px;
+    padding: 4px;
+}
+
+/* tabs */
+QTabBar::tab {
+    background: #222220;
+    color: #7d7860;
+    padding: 6px 14px;
+    border-radius: 4px;
+    margin: 2px;
+}
+QTabBar::tab:selected {
+    background: #2a2a28;
+    color: #f1e4b5;
+}
+
+/* thin scrollbars with an amber handle */
+QScrollBar:vertical, QScrollBar:horizontal {
+    background: transparent;
+    border: none;
+    margin: 0;
+}
+QScrollBar:vertical { width: 8px; }
+QScrollBar:horizontal { height: 8px; }
+QScrollBar::handle {
+    background: #3a3933;
+    border-radius: 4px;
+    min-height: 24px;
+    min-width: 24px;
+}
+QScrollBar::handle:hover {
+    background: #e1b568;
+}
+QScrollBar::add-line, QScrollBar::sub-line,
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: none;
+    width: 0;
+    height: 0;
+}
