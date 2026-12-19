@@ -128,9 +128,12 @@ local function find_video()
     end
 end
 
-local function any_column()
+-- is there a column on any workspace (other than `except`, if given)?
+local function any_column(except)
     for _, w in ipairs(hl.get_windows()) do
-        if w.class == BACKDROP then return true end
+        if w.class == BACKDROP and not (except and w.workspace and w.workspace.id == except) then
+            return true
+        end
     end
     return false
 end
@@ -305,11 +308,20 @@ local function open(ws)
 end
 
 local function close(wsid, wins)
+    -- get the video out of sight first (mpv is slow to quit, so hide it
+    -- straight away), then close it if this was the last column
+    local vid = find_video()
+    if vid and vid.workspace and vid.workspace.id == wsid then
+        hl.dispatch(hl.dsp.window.move({ workspace = HIDDEN, window = addr(vid), follow = false }))
+        if not any_column(wsid) then
+            hl.dispatch(hl.dsp.window.close({ window = addr(vid) }))
+        end
+    end
     for _, w in ipairs(wins) do
         hl.dispatch(hl.dsp.window.close({ window = addr(w) }))
     end
     set_gap(wsid, nil)
-    -- once the windows are gone, hide or close the video
+    -- catch anything left over once the windows are gone
     hl.timer(M.place_video, { timeout = 300, type = "oneshot" })
 end
 
@@ -322,6 +334,8 @@ function M.toggle(wsid)
         ws = hl.get_active_workspace()
     end
     if not ws or ws.special then return end
+    -- a second press while the backdrop is still starting would build a second column
+    if opening[ws.id] then return end
     local backdrop, wins = column_on(ws.id)
     if backdrop or #wins > 0 then close(ws.id, wins) else open(ws) end
 end
@@ -336,6 +350,7 @@ function M.relayout()
         local ws = b.workspace
         if b.class == BACKDROP and ws and ws.monitor then
             local geo = geometry(ws.monitor)
+            set_gap(ws.id, geo.gap_right)
             local _, wins = column_on(ws.id)
             local present = {}
             for _, w in ipairs(wins) do
@@ -391,6 +406,13 @@ function M.setup()
 
     -- Pick up layout changes from this (re)load
     hl.timer(M.relayout, { timeout = 200, type = "oneshot" })
+
+    -- Re-fit columns when monitors come and go or a workspace changes screen
+    for _, ev in ipairs({ "monitor.added", "monitor.removed", "monitor.layout_changed", "workspace.move_to_monitor" }) do
+        hl.on(ev, function()
+            hl.timer(M.relayout, { timeout = 300, type = "oneshot" })
+        end)
+    end
 
     -- The video follows you between workspaces
     hl.on("workspace.active", function()

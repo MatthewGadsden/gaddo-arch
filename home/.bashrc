@@ -5,6 +5,10 @@
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
 
+# ble.sh line editor: fish/PowerShell-style history suggestions (Right/End to accept).
+# Loaded first but attached at the end of this file. Source: ~/source/ble.sh
+[[ -f ~/.local/share/blesh/ble.sh ]] && source ~/.local/share/blesh/ble.sh --attach=none
+
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
 alias clear='reset && exec "$SHELL" -l'
@@ -47,14 +51,27 @@ if [[ -s $__greeting_pidfile ]]; then
             [[ $c == __greeting_prompt ]] || cmds+=("$c")
         done
         PROMPT_COMMAND=("${cmds[@]}")
-        bind '"\C-l": clear-screen'
+        if [[ ${BLE_VERSION-} ]]; then
+            ble-bind -f C-l clear-screen
+        else
+            bind '"\C-l": clear-screen'
+        fi
     }
     PS0='$(__greeting_stop)'"$PS0"
     PROMPT_COMMAND+=(__greeting_prompt)  # after oh-my-posh's hook, which reads $?
-    bind -x '"\e[990~": __greeting_stop'
-    bind '"\e[991~": clear-screen'
-    bind '"\C-l": "\e[990~\e[991~"'
+    if [[ ${BLE_VERSION-} ]]; then
+        # ble.sh replaces readline and doesn't replay the macro below, so use a widget
+        ble/widget/greeting-clear-screen() { __greeting_stop; ble/widget/clear-screen; }
+        ble-bind -f C-l greeting-clear-screen
+    else
+        bind -x '"\e[990~": __greeting_stop'
+        bind '"\e[991~": clear-screen'
+        bind '"\C-l": "\e[990~\e[991~"'
+    fi
 fi
 
 # Binaries installed with `cargo install` (e.g. sqlx-cli)
 export PATH="$HOME/.cargo/bin:$PATH"
+
+# Keep last: hands the line editor over to ble.sh (see top of file)
+[[ ! ${BLE_VERSION-} ]] || ble-attach

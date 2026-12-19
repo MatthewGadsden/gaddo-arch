@@ -221,21 +221,6 @@ hl.window_rule({
     opacity = "1.0 override",
 })
 
--- Sidebar (see sidebar.lua): the whole column stays opaque (it plays video),
--- and the cards on the backdrop are borderless with rounded corners
-hl.window_rule({
-    name = "sidebar-opaque",
-    match = { class = "^(sidebar.*)$" },
-    opacity = "1.0 override",
-})
-
-hl.window_rule({
-    name = "sidebar-cards",
-    match = { class = "^(sidebar-.*)$" },
-    border_size = 0,
-    rounding = 4,
-})
-
 -- ============================================================================
 -- WORKSPACES
 -- ============================================================================
@@ -329,10 +314,16 @@ hl.bind(mainMod .. " + O", function()
         hl.dispatch(hl.dsp.window.pin())
     end
 end)
--- Widget column down the right of the current workspace (see sidebar.lua)
-local sidebar = require("sidebar")
-sidebar.setup()
-hl.bind(mainMod .. " + W", function() sidebar.toggle() end)
+-- Widget column down the right of the current workspace (sticky-sidebar).
+-- Super+W toggles it, Super+Shift+W edits its layout. Loaded from the git
+-- checkout; drop the package.path line once the package is installed.
+package.path = os.getenv("HOME") .. "/source/sticky-sidebar/lua/?/init.lua;" .. package.path
+local sidebar = require("sticky-sidebar")
+sidebar.setup({
+    font = "FiraCode Nerd Font",
+    terminal = terminal, -- the terminal card is the same terminal as Super+Q
+    keys = { toggle = mainMod .. " + W", edit = mainMod .. " + SHIFT + W" },
+})
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + TAB", hl.dsp.layout("togglesplit"))
